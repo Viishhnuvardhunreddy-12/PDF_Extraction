@@ -1,0 +1,121 @@
+========================================================================
+             AI DOCUMENT PROCESSING & KEYWORD SEARCH SYSTEM
+                          APPLICATION SETUP GUIDE
+========================================================================
+
+This guide provides step-by-step instructions to set up and run the 
+application on a new computer/system (Windows or Linux).
+
+------------------------------------------------------------------------
+1. PREREQUISITES
+------------------------------------------------------------------------
+Before setting up the code, install the following software dependencies:
+
+A. Python (v3.10 or higher)
+   - Download: https://www.python.org/downloads/
+   - Important: Check the box "Add Python to PATH" during installation.
+
+B. Node.js & npm (v18 or higher)
+   - Download: https://nodejs.org/
+   - Recommended version: LTS (Long Term Support).
+
+C. MySQL Server
+   - Download: https://dev.mysql.com/downloads/installer/
+   - Ensure the server is running on port 3306.
+   - Create an empty database named: document_processing_db
+
+D. Tesseract OCR (Required for OCR PDF processing)
+   * Windows:
+     - Download Installer: https://github.com/UB-Mannheim/tesseract/wiki
+     - Run the installer and note the installation directory (usually
+       C:\Program Files\Tesseract-OCR\tesseract.exe).
+   * Linux (Ubuntu/Debian):
+     - Run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+
+E. Poppler (Required for PDF-to-Image conversion)
+   * Windows:
+     - Download Poppler for Windows (e.g. from https://github.com/oschwartz10612/poppler-windows/releases/tag/v24.08.0-0).
+     - Extract the zip folder (e.g. to C:\Program Files\poppler).
+     - Add the folder containing "pdftoppm.exe" (usually under the `Library/bin` or `bin` subfolder) to your system Environment Variables (PATH).
+   * Linux (Ubuntu/Debian):
+     - Run: sudo apt-get install -y poppler-utils
+
+
+------------------------------------------------------------------------
+2. BACKEND SETUP
+------------------------------------------------------------------------
+1. Open a terminal/command prompt and navigate to the backend folder:
+   cd backend
+
+2. Create a Python Virtual Environment:
+   python -m venv venv
+
+3. Activate the Virtual Environment:
+   * Windows (PowerShell):
+     .\venv\Scripts\Activate.ps1
+   * Windows (CMD):
+     .\venv\Scripts\activate.bat
+   * Linux / macOS:
+     source venv/bin/activate
+
+4. Install the required Python packages:
+   pip install -r requirements.txt
+
+5. Create & configure your Environment variables:
+   - Check if a ".env" file exists in the backend folder. If not, copy the contents of the example configuration into a new file named ".env".
+   - Modify the database credentials under "MYSQL DATABASE CONFIG":
+     MYSQL_HOST=127.0.0.1
+     MYSQL_PORT=3306
+     MYSQL_USER=your_mysql_username
+     MYSQL_PASSWORD=your_mysql_password
+     MYSQL_DATABASE=document_processing_db
+   
+   - Update the Tesseract binary path under "OCR CONFIGURATION":
+     * Windows example:
+       TESSERACT_PATH=C:\Program Files\Tesseract-OCR\tesseract.exe
+     * Linux example:
+       TESSERACT_PATH=tesseract
+
+6. Start the Backend API:
+   uvicorn app.main:app --reload --port 8000
+
+   * The database tables will be auto-generated on first startup.
+   * You can access the API documentation at http://127.0.0.1:8000/docs
+
+
+------------------------------------------------------------------------
+3. FRONTEND SETUP
+------------------------------------------------------------------------
+1. Open a separate terminal window and navigate to the frontend folder:
+   cd frontend
+
+2. Install the Node.js packages:
+   npm install
+
+3. Update API Endpoint Configuration (Optional):
+   - If hosting the backend on a different port/IP, verify that the API endpoints inside the frontend services point to the correct address:
+     File: frontend/src/app/services/auth.service.ts, document.service.ts, search.service.ts
+
+4. Start the Frontend Server:
+   npm run start
+
+5. Open your browser and navigate to:
+   http://localhost:4200
+
+
+------------------------------------------------------------------------
+4. TROUBLESHOOTING & COMMON ISSUES
+------------------------------------------------------------------------
+- MySQL Connection Refused:
+  Ensure MySQL service is started. On Windows, open Services app, find
+  "MySQL80" or similar, and click Start. On Linux, run "sudo systemctl start mysql".
+
+- Poppler / "pdf2image" issues:
+  Ensure the poppler "bin" folder directory is added correctly to your system
+  PATH. If it still fails on Windows, you can add `poppler_path=r"C:\path\to\poppler\bin"`
+  directly inside the `convert_from_path` call in `ocr_service.py`.
+
+- Tesseract Path Error:
+  Ensure the TESSERACT_PATH in the ".env" file exactly matches the path to your
+  installed "tesseract.exe" binary file.
+========================================================================

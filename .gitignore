@@ -1,0 +1,16 @@
+# Local database files
+mysql_data/
+
+# OS metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE config
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

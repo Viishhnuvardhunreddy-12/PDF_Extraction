@@ -1,0 +1,636 @@
+venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+npm run start
+
+
+3. How to Set Up Scanned PDF Support (OCR)
+To make OCR work, follow these simple installation steps:
+
+Step A: Install Tesseract OCR
+Download the Windows 64-bit installer from the official UB Mannheim Tesseract Wiki.
+Run the installer and install it to the default path:
+C:\Program Files\Tesseract-OCR
+Verify that tesseract.exe exists in that directory. (This matches the TESSERACT_PATH in your backend/.env file).
+
+Step B: Install Poppler
+Download the latest compiled Windows binaries for Poppler (e.g., from oschwartz10612's poppler-windows releases).
+Extract the downloaded folder (e.g. rename the folder to poppler and move it to C:\poppler).
+Add the bin folder path (e.g., C:\poppler\Library\bin or C:\poppler\bin depending on the zip structure) to your Windows System Environment Variables PATH:
+Press the Windows Key, search for "Edit the system environment variables", and press Enter.
+Click on Environment Variables...
+Under System variables, select Path and click Edit...
+Click New and paste your poppler bin path (e.g., C:\poppler\Library\bin).
+Click OK to save and exit.
+Restart your terminal/IDE for the path changes to take effect.
+Once these two tools are installed, the application will automatically and seamlessly run OCR on any scanned PDF you upload!
+
+
+PRD — AI Document Processing & Keyword Search System
+1. Project Overview
+Project Name
+AI-Based Document Processing & Keyword Extraction System
+Objective
+Build a full-stack web application that allows users to:
+Register and login securely.
+Upload PDF and DOCX files.
+Process:
+Normal PDFs
+Scanned PDFs (OCR)
+DOCX files
+Search specific keywords inside uploaded documents.
+Extract:
+Matching keyword
+Related text/paragraph
+Page number
+File number if available
+Display results efficiently in the UI.
+The system should support large PDFs up to 50+ pages efficiently.
+
+2. Tech Stack
+Frontend
+Angular
+Angular Material
+RxJS
+TypeScript
+Backend
+Python
+FastAPI
+Uvicorn
+Database
+MySQL
+ORM
+SQLAlchemy
+Authentication
+JWT Authentication
+bcrypt password hashing
+PDF Processing
+PyMuPDF (fitz)
+OCR Processing
+Tesseract OCR
+pytesseract
+pdf2image
+pillow
+DOCX Processing
+python-docx
+Keyword Matching
+regex
+rapidfuzz
+
+3. Core Features
+Feature 1 — User Authentication System
+Description
+Users must register and login before accessing document features.
+Functional Requirements
+Registration
+User enters:
+Full Name
+Email
+Password
+Backend should:
+Validate email format
+Validate password length
+Hash password using bcrypt
+Store user in MySQL
+Login
+User enters:
+Email
+Password
+Backend should:
+Verify user exists
+Verify hashed password
+Generate JWT token
+Return token to frontend
+Logout
+Remove JWT token from frontend storage
+
+Feature 2 — Upload Documents
+Supported Formats
+PDF
+Scanned PDF
+DOCX
+Upload Rules
+Max file size: 100 MB
+Max pages: 50+
+Allow multiple uploads
+Backend Actions
+Store file metadata in DB
+Save files in server storage
+Generate unique file ID
+
+Feature 3 — Normal PDF Reader
+Description
+Extract text from normal text-based PDFs.
+Library
+PyMuPDF (fitz)
+Flow
+Upload PDF
+Read all pages
+Extract text
+Store extracted text temporarily
+Search keywords
+Return results
+Output
+For each keyword match return:
+File Name
+Page Number
+Matched Keyword
+Paragraph/Sentence
+Match Confidence
+
+Feature 4 — Scanned PDF OCR Processing
+Description
+Handle image-based PDFs using OCR.
+OCR Stack
+Tesseract OCR
+pdf2image
+pytesseract
+Flow
+Convert PDF pages to images
+Run OCR on each page
+Extract text
+Search keywords
+Return matches
+Optimization
+Process page-by-page
+Async background processing
+Cache OCR text
+
+Feature 5 — DOCX Reader
+Description
+Read Microsoft Word documents.
+Library
+python-docx
+Flow
+Upload DOCX
+Extract paragraphs
+Extract tables
+Search keywords
+Return results
+
+Feature 6 — Keyword Search Engine
+Description
+Search specific keywords in uploaded documents.
+Example Keywords
+Construction Permission
+Building Permit Order
+Building Permission
+File No
+Survey Number
+Permit Approval
+Approval Order
+Search Types
+Exact Match
+Using regex.
+Example:
+"Building Permission"
+Fuzzy Match
+Using rapidfuzz.
+Example:
+If document contains:
+"Building Permissions"
+or
+"Build permit"
+System should still detect similarity.
+
+4. Search Result Requirements
+For every keyword match return:
+{
+"file_name": "sample.pdf",
+"page_number": 12,
+"matched_keyword": "Building Permission",
+"matched_text": "Building Permission was approved...",
+"confidence_score": 96
+}
+
+5. File Number Extraction
+Description
+System should detect File Numbers automatically.
+Example Patterns
+File No: 1234/2025
+File Number: ABC/5678
+Permit No: PERM-2025-001
+Extraction Logic
+Use:
+regex patterns
+nearby keyword detection
+Output
+Return:
+detected file number
+associated page number
+
+6. Database Design
+Users Table
+CREATE TABLE users (
+id INT PRIMARY KEY AUTO_INCREMENT,
+full_name VARCHAR(100),
+email VARCHAR(150) UNIQUE,
+password VARCHAR(255),
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+Documents Table
+CREATE TABLE documents (
+id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT,
+file_name VARCHAR(255),
+file_path TEXT,
+file_type VARCHAR(20),
+uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+Search History Table
+CREATE TABLE search_history (
+id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT,
+keyword_searched VARCHAR(255),
+searched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+7. Backend API Design
+Authentication APIs
+Register
+POST /api/auth/register
+Login
+POST /api/auth/login
+Logout
+POST /api/auth/logout
+
+Document APIs
+Upload Document
+POST /api/documents/upload
+Get User Documents
+GET /api/documents
+Delete Document
+DELETE /api/documents/{id}
+
+Search APIs
+Search Keywords
+POST /api/search
+Request:
+{
+"keywords": [
+"Construction Permission",
+"Building Permit Order",
+"Building Permission"
+]
+}
+
+8. Frontend Pages
+Authentication Pages
+Register Page
+Fields:
+Name
+Email
+Password
+Login Page
+Fields:
+Email
+Password
+
+Dashboard Page
+Features:
+Upload files
+Search keywords
+View uploaded documents
+View search results
+
+Search Result UI
+Display:
+File Name
+Page Number
+Highlighted Keyword
+Extracted Text
+File Number
+Add:
+Pagination
+Search filters
+Download results
+
+9. Folder Structure
+Backend Structure
+backend/
+│
+├── app/
+│   ├── main.py
+│   │
+│   ├── routes/
+│   │   ├── auth.py
+│   │   ├── upload.py
+│   │   ├── search.py
+│   │
+│   ├── services/
+│   │   ├── pdf_service.py
+│   │   ├── ocr_service.py
+│   │   ├── docx_service.py
+│   │   ├── keyword_service.py
+│   │
+│   ├── models/
+│   │   ├── user.py
+│   │   ├── document.py
+│   │
+│   ├── database/
+│   │   ├── db.py
+│   │
+│   ├── utils/
+│   │   ├── auth.py
+│   │   ├── regex_patterns.py
+
+Angular Structure
+src/app/
+│
+├── auth/
+│   ├── login/
+│   ├── register/
+│
+├── dashboard/
+│
+├── upload/
+│
+├── search/
+│
+├── services/
+│   ├── auth.service.ts
+│   ├── document.service.ts
+│   ├── search.service.ts
+
+10. Security Requirements
+Mandatory
+Hash passwords using bcrypt
+JWT authentication
+Validate uploaded files
+Prevent SQL injection
+Restrict unsupported file types
+Add API validation
+
+11. Performance Requirements
+Requirements
+Handle 50+ page PDFs
+OCR processing should run asynchronously
+Avoid repeated extraction
+Optimization Suggestions
+Future:
+Redis caching
+Celery background tasks
+ElasticSearch for fast searching
+Initial Version:
+FastAPI async is enough
+
+12. Future Enhancements
+AI semantic search
+Chat with documents
+Multi-language OCR
+Highlight keywords inside PDF viewer
+Download search report as Excel/PDF
+Role-based access control
+Cloud storage integration
+
+13. Development Phases
+Phase 1
+Authentication System
+Register
+Login
+JWT
+MySQL integration
+Phase 2
+Document Upload
+PDF upload
+DOCX upload
+File management
+Phase 3
+Keyword Search
+PDF text extraction
+DOCX extraction
+Search engine
+Phase 4
+OCR System
+Scanned PDF support
+OCR optimization
+Phase 5
+Production Improvements
+Logging
+Performance optimization
+Docker deployment
+Security hardening
+
+14. Final Goal
+The final application should behave like an intelligent document processing system capable of:
+Reading large PDFs
+Processing scanned documents
+Extracting important keywords
+Detecting file numbers
+Returning accurate results quickly
+Managing secure user authentication
+
+15. Environment Configuration (.env)
+The backend must use a .env file for secure configuration management.
+Required .env Variables
+# =========================
+# MYSQL DATABASE CONFIG
+# =========================
+
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=YOUR_MYSQL_PASSWORD
+MYSQL_DATABASE=document_processing_db
+
+# =========================
+# JWT AUTHENTICATION
+# =========================
+
+SECRET_KEY=mysecretkey123456789
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+
+# =========================
+# APPLICATION CONFIG
+# =========================
+
+APP_NAME=AI_DOCUMENT_SYSTEM
+DEBUG=True
+
+# =========================
+# FRONTEND URL
+# =========================
+
+FRONTEND_URL=http://localhost:4200
+
+# =========================
+# FILE STORAGE CONFIG
+# =========================
+
+UPLOAD_DIR=uploads/
+MAX_FILE_SIZE=104857600
+
+# =========================
+# OCR CONFIGURATION
+# =========================
+
+TESSERACT_PATH=C:\Program Files\Tesseract-OCR\tesseract.exe
+
+16. Actual MySQL Configuration From Client Machine
+Current MySQL Details
+Based on current MySQL installation:
+Host: 127.0.0.1
+Port: 3306
+User: root
+MySQL Version: 8.0.41
+Connector: C++ 9.2.0
+Backend must connect using:
+DATABASE_URL = "mysql+pymysql://root:YOUR_MYSQL_PASSWORD@127.0.0.1:3306/document_processing_db"
+
+17. Required Python Packages
+Install these packages:
+pip install fastapi
+pip install uvicorn
+pip install sqlalchemy
+pip install pymysql
+pip install python-dotenv
+pip install passlib[bcrypt]
+pip install python-jose
+pip install python-multipart
+pip install email-validator
+pip install pymupdf
+pip install rapidfuzz
+pip install pytesseract
+pip install pdf2image
+pip install pillow
+pip install python-docx
+
+18. Database Creation
+Backend should automatically connect to the following database:
+CREATE DATABASE document_processing_db;
+
+19. Backend Configuration Loader
+.env Loader
+Use python-dotenv.
+Example:
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+MYSQL_HOST = os.getenv("MYSQL_HOST")
+MYSQL_PORT = os.getenv("MYSQL_PORT")
+MYSQL_USER = os.getenv("MYSQL_USER")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD")
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE")
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+ALGORITHM = os.getenv("ALGORITHM")
+
+20. Security Requirements
+Mandatory Rules
+Password Storage
+NEVER store plain passwords.
+Use bcrypt hashing.
+JWT Authentication
+Generate JWT token during login.
+Validate JWT token for protected APIs.
+File Upload Security
+Validate file type.
+Restrict unsupported files.
+Restrict max upload size.
+Sanitize file names.
+Environment Security
+Never expose .env.
+Add .env to .gitignore.
+.env
+
+21. Authentication Workflow
+Registration Flow
+Frontend
+User enters:
+Full Name
+Email
+Password
+Backend
+Validate input.
+Check existing email.
+Hash password using bcrypt.
+Store in MySQL.
+Return success response.
+
+Login Flow
+Frontend
+User enters:
+Email
+Password
+Backend
+Find user by email.
+Verify bcrypt password hash.
+Generate JWT token.
+Return token.
+Example Response:
+{
+"access_token": "JWT_TOKEN",
+"token_type": "bearer"
+}
+
+22. Protected API Access
+Protected APIs:
+Upload Document
+Search Keywords
+View Documents
+Delete Documents
+Frontend must:
+Store JWT token
+Send token in Authorization header
+Example:
+Authorization: Bearer JWT_TOKEN
+
+23. MySQL Tables
+Users Table
+CREATE TABLE users (
+id INT PRIMARY KEY AUTO_INCREMENT,
+full_name VARCHAR(100),
+email VARCHAR(150) UNIQUE,
+password VARCHAR(255),
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+Documents Table
+CREATE TABLE documents (
+id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT,
+file_name VARCHAR(255),
+file_path TEXT,
+file_type VARCHAR(20),
+uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+Search History Table
+CREATE TABLE search_history (
+id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT,
+keyword_searched VARCHAR(255),
+searched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+24. Production Recommendations
+Recommended Future Upgrades
+Performance
+Redis caching
+Celery workers
+ElasticSearch indexing
+Deployment
+Docker
+Nginx
+Gunicorn
+Cloud
+AWS S3 for file storage
+RDS MySQL
+
+25. Final Development Goal
+The final system must be:
+Production-ready
+Secure
+Modular
+Scalable
+OCR-capable
+Able to process large PDFs
+Able to search intelligent keywords
+Able to detect:
+File No
+Building Permission
+Construction Permission
+Building Permit Order
+Related approval data
+The system should behave like an enterprise-level AI document intelligence platform.
